@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 470" role="img" aria-label="Simit gemisinden uyarlanmış yüzen okul illüstrasyonu">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#123C46"/>
+      <stop offset="1" stop-color="#071C22"/>
+    </linearGradient>
+    <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0E3B44"/>
+      <stop offset="1" stop-color="#07242B"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F6D79B"/>
+      <stop offset="1" stop-color="#E7A94D"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1000" height="470" fill="url(#bg)"/>
+  <ellipse cx="500" cy="360" rx="470" ry="60" fill="#0C333B" opacity=".6"/>
+
+  <!-- flag mast -->
+  <line x1="238" y1="120" x2="238" y2="196" stroke="#B9C9C6" stroke-width="4"/>
+  <path d="M238 122 L292 132 L238 146 Z" fill="#A8402A"/>
+
+  <!-- funnel -->
+  <rect x="512" y="96" width="62" height="86" rx="8" fill="#D19A4C"/>
+  <rect x="512" y="120" width="62" height="18" fill="#A8402A"/>
+
+  <!-- wheelhouse -->
+  <rect x="356" y="120" width="96" height="52" rx="10" fill="#EDE3CB"/>
+  <rect x="368" y="134" width="72" height="24" rx="4" fill="#2C6470"/>
+
+  <!-- upper deck: classrooms -->
+  <rect x="300" y="172" width="430" height="66" rx="12" fill="#FBF8F0"/>
+  <g fill="#2C6470">
+    <rect x="322" y="190" width="34" height="30" rx="3"/>
+    <rect x="372" y="190" width="34" height="30" rx="3"/>
+    <rect x="422" y="190" width="34" height="30" rx="3"/>
+    <rect x="472" y="190" width="34" height="30" rx="3"/>
+    <rect x="580" y="190" width="34" height="30" rx="3"/>
+    <rect x="630" y="190" width="34" height="30" rx="3"/>
+    <rect x="680" y="190" width="34" height="30" rx="3"/>
+  </g>
+
+  <!-- main deck: library / tea garden / game hall -->
+  <rect x="250" y="238" width="530" height="72" rx="10" fill="#F0E6CE"/>
+  <g fill="url(#glow)">
+    <rect x="268" y="256" width="40" height="38" rx="4"/>
+    <rect x="322" y="256" width="40" height="38" rx="4"/>
+    <rect x="376" y="256" width="40" height="38" rx="4"/>
+    <rect x="430" y="256" width="40" height="38" rx="4"/>
+    <rect x="484" y="256" width="40" height="38" rx="4"/>
+    <rect x="538" y="256" width="40" height="38" rx="4"/>
+    <rect x="592" y="256" width="40" height="38" rx="4"/>
+    <rect x="646" y="256" width="40" height="38" rx="4"/>
+    <rect x="700" y="256" width="40" height="38" rx="4"/>
+  </g>
+
+  <!-- hull -->
+  <path d="M196 310 L804 310 L778 392 Q772 410 748 410 L262 410 Q236 410 228 393 Z" fill="url(#hull)"/>
+  <path d="M196 310 L804 310" stroke="#D19A4C" stroke-width="4"/>
+  <g fill="#0A2A32" stroke="#D19A4C" stroke-width="2.5">
+    <circle cx="300" cy="345" r="11"/>
+    <circle cx="360" cy="345" r="11"/>
+    <circle cx="420" cy="345" r="11"/>
+    <circle cx="480" cy="345" r="11"/>
+    <circle cx="540" cy="345" r="11"/>
+    <circle cx="600" cy="345" r="11"/>
+    <circle cx="660" cy="345" r="11"/>
+    <circle cx="700" cy="345" r="11"/>
+  </g>
+  <rect x="404" y="366" width="192" height="30" rx="6" fill="#07242B" stroke="#D19A4C" stroke-width="1.5"/>
+  <text x="500" y="386" text-anchor="middle" font-family="monospace" font-size="15" letter-spacing="3" fill="#F4ECD8">M/S LİMAN</text>
+
+  <!-- waves -->
+  <path d="M-120 402 q60 -18 120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 V470 H-120 Z" fill="#0F4650" opacity=".92"/>
+  <path d="M-120 420 q60 -14 120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 V470 H-120 Z" fill="#0A2E36" opacity=".9"/>
+</svg>

@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Teknoloji Güvertesi — Yüzen Eğitim Gemisi</title>
+<meta name="description" content="Gemi kartı üretici, canlı yüz tanıma kapısı ve gemi panosu. Her şey tarayıcıda çalışır; veri sunucuya gönderilmez." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Spectral:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<!-- QR üretimi (cdnjs) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<!-- Yüz tanıma (jsDelivr) — GitHub Pages / https üzerinde çalışır -->
+<script defer src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
+<style>
+  :root{
+    --gece:#071C22; --deniz:#0C3A44; --su:#14545E; --pirinc:#D19A4C;
+    --cay:#A8402A; --kagit:#F4ECD8; --kopuk:#FBF8F0; --is:#7C9698;
+    --yesil:#4FB477; --cizgi:rgba(244,236,216,.14);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--gece);color:var(--kagit);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  .wrap{width:min(1120px,92vw);margin-inline:auto}
+  a{color:var(--pirinc);text-decoration:none}
+  a:hover{text-decoration:underline;text-underline-offset:3px}
+  h1,h2,h3{font-family:"Bricolage Grotesque",sans-serif;line-height:1.05;font-weight:700}
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.26em;text-transform:uppercase;color:var(--pirinc)}
+  .mono{font-family:"IBM Plex Mono",monospace}
+
+  /* nav */
+  .nav{display:flex;justify-content:space-between;align-items:center;padding:1.3rem 0;border-bottom:1px solid var(--cizgi)}
+  .nav .brand{font-family:"Bricolage Grotesque";font-weight:800;letter-spacing:-.01em}
+  .nav .brand span{color:var(--pirinc)}
+  .nav a.back{font-family:"IBM Plex Mono";font-size:.8rem}
+
+  /* hero */
+  .hero{padding:3.2rem 0 2.4rem;background:radial-gradient(120% 90% at 50% 0%,#123C46 0%,#0A2A32 55%,var(--gece) 100%)}
+  .hero h1{font-size:clamp(2.2rem,7vw,4rem);font-weight:800;letter-spacing:-.02em;margin:.9rem 0 .6rem}
+  .hero h1 .alt{color:var(--pirinc)}
+  .hero p.lede{max-width:52ch;color:#E7DCC2;font-size:clamp(1rem,2.3vw,1.2rem)}
+  .privacy{display:inline-flex;align-items:center;gap:.5rem;margin-top:1.3rem;border:1px solid var(--cizgi);border-radius:999px;padding:.4rem .9rem;font-family:"IBM Plex Mono";font-size:.72rem;letter-spacing:.06em;color:var(--is)}
+  .privacy .lock{color:var(--yesil)}
+
+  /* dashboard */
+  .board{padding:2.4rem 0;border-bottom:1px solid var(--cizgi)}
+  .board-grid{display:grid;grid-template-columns:repeat(4,1fr) 220px;gap:1rem}
+  .stat{border:1px solid var(--cizgi);border-radius:14px;padding:1.1rem 1.2rem;background:rgba(255,255,255,.02)}
+  .stat .k{font-family:"IBM Plex Mono";font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--is)}
+  .stat .v{font-family:"Bricolage Grotesque";font-weight:800;font-size:2rem;color:var(--kopuk);line-height:1.1;margin-top:.25rem}
+  .stat .v small{font-size:.9rem;color:var(--pirinc);font-weight:600}
+  .radar{position:relative;border:1px solid var(--cizgi);border-radius:14px;background:radial-gradient(circle at 50% 50%,#0E3B44,#07242B);overflow:hidden;display:grid;place-items:center}
+  .radar .ring{position:absolute;border:1px solid rgba(209,154,76,.25);border-radius:50%}
+  .radar .r1{width:60%;height:60%}.radar .r2{width:88%;height:88%}
+  .radar .sweep{position:absolute;width:50%;height:50%;top:0;left:0;transform-origin:bottom right;background:conic-gradient(from 0deg,rgba(79,180,119,.45),transparent 60%);animation:sweep 3.5s linear infinite}
+  .radar .cx{width:8px;height:8px;border-radius:50%;background:var(--pirinc);box-shadow:0 0 0 5px rgba(209,154,76,.15);z-index:2}
+  .radar .blip{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--yesil);box-shadow:0 0 8px var(--yesil)}
+  @keyframes sweep{to{transform:rotate(360deg)}}
+
+  section.pane{padding:4rem 0;border-bottom:1px solid var(--cizgi)}
+  .pane h2{font-size:clamp(1.7rem,4.6vw,2.6rem);letter-spacing:-.01em;margin:.6rem 0 .8rem}
+  .pane .sub{color:#DBD0B6;max-width:60ch;margin-bottom:2.2rem}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:2.4rem;align-items:start}
+
+  /* card generator */
+  .field{margin-bottom:1.1rem}
+  .field label{display:block;font-family:"IBM Plex Mono";font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--is);margin-bottom:.4rem}
+  .field input[type=text]{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--cizgi);border-radius:10px;color:var(--kagit);font-family:"Spectral";font-size:1rem;padding:.7rem .9rem}
+  .field input:focus{outline:2px solid var(--pirinc);outline-offset:1px}
+  .checks{display:flex;flex-wrap:wrap;gap:.5rem}
+  .chk{position:relative}
+  .chk input{position:absolute;opacity:0;pointer-events:none}
+  .chk span{display:inline-block;border:1px solid var(--cizgi);border-radius:999px;padding:.45rem .8rem;font-family:"IBM Plex Mono";font-size:.76rem;cursor:pointer;transition:.2s;color:#CFC4AB}
+  .chk input:checked + span{background:var(--pirinc);color:#07242B;border-color:var(--pirinc)}
+  .chk input:focus-visible + span{outline:2px solid var(--kopuk);outline-offset:2px}
+
+  .btn{font-family:"IBM Plex Mono";font-size:.85rem;letter-spacing:.04em;border:1px solid var(--pirinc);background:var(--pirinc);color:#07242B;border-radius:10px;padding:.75rem 1.2rem;cursor:pointer;transition:.2s;font-weight:500}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.ghost{background:transparent;color:var(--kagit);border-color:var(--cizgi)}
+  .btn.ghost:hover{border-color:var(--pirinc);color:var(--pirinc);filter:none}
+  .btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+  .btnrow{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:.4rem}
+
+  .card-stage{display:flex;flex-direction:column;align-items:center;gap:1rem}
+  #cardCanvas{width:100%;max-width:440px;height:auto;border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.4);background:var(--deniz)}
+  #qrHidden{position:absolute;left:-9999px;top:-9999px}
+
+  /* face gate */
+  .video-shell{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--cizgi);background:#05161B;aspect-ratio:4/3}
+  #video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+  #overlay{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1)}
+  .cam-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--is);font-family:"IBM Plex Mono";font-size:.85rem;padding:2rem}
+  .cam-empty .ico{font-size:2.2rem;margin-bottom:.6rem;opacity:.7}
+
+  .statuspill{display:inline-flex;align-items:center;gap:.55rem;font-family:"IBM Plex Mono";font-size:.76rem;letter-spacing:.05em;border:1px solid var(--cizgi);border-radius:999px;padding:.4rem .85rem;margin-bottom:1rem;color:var(--kagit)}
+  .statuspill .led{width:9px;height:9px;border-radius:50%;background:var(--is);transition:.3s}
+  .statuspill.busy .led{background:var(--pirinc);animation:pulse 1s infinite}
+  .statuspill.ok .led{background:var(--yesil)}
+  .statuspill.err .led{background:var(--cay)}
+  @keyframes pulse{50%{opacity:.35}}
+
+  /* turnstile / gate */
+  .gate{position:relative;height:120px;border:1px solid var(--cizgi);border-radius:14px;overflow:hidden;background:linear-gradient(180deg,#0E3B44,#07242B);margin-top:1rem;display:grid;place-items:center}
+  .gate .door{position:absolute;top:0;bottom:0;width:50%;background:repeating-linear-gradient(45deg,#123C46,#123C46 10px,#0E3B44 10px,#0E3B44 20px);transition:transform .8s cubic-bezier(.7,0,.2,1);z-index:2}
+  .gate .door.l{left:0;border-right:2px solid var(--pirinc)}
+  .gate .door.r{right:0;border-left:2px solid var(--pirinc)}
+  .gate.open .door.l{transform:translateX(-100%)}
+  .gate.open .door.r{transform:translateX(100%)}
+  .gate .msg{text-align:center;z-index:1;padding:0 1rem}
+  .gate .msg .big{font-family:"Bricolage Grotesque";font-weight:800;font-size:1.3rem}
+  .gate .msg .small{font-family:"IBM Plex Mono";font-size:.72rem;color:var(--is);margin-top:.2rem}
+  .gate.denied{outline:2px solid var(--cay)}
+  .gate .lamp{position:absolute;top:8px;right:10px;width:10px;height:10px;border-radius:50%;background:var(--is);z-index:3}
+  .gate.open .lamp{background:var(--yesil);box-shadow:0 0 10px var(--yesil)}
+  .gate.denied .lamp{background:var(--cay);box-shadow:0 0 10px var(--cay)}
+
+  .enrolled{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem;min-height:1.5rem}
+  .who{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--cizgi);border-radius:999px;padding:.35rem .7rem;font-family:"IBM Plex Mono";font-size:.74rem}
+  .who .av{width:18px;height:18px;border-radius:50%;background:var(--pirinc);color:#07242B;display:grid;place-items:center;font-size:.6rem;font-weight:700}
+  .log{margin-top:1rem;font-family:"IBM Plex Mono";font-size:.74rem;color:var(--is);max-height:120px;overflow:auto}
+  .log div{padding:.2rem 0;border-top:1px dashed var(--cizgi)}
+
+  .note{border-left:2px solid var(--pirinc);padding-left:1rem;color:#CFC4AB;font-size:.95rem;max-width:70ch}
+
+  footer{padding:3rem 0 4rem;color:var(--is);font-family:"IBM Plex Mono";font-size:.8rem}
+
+  @media(max-width:900px){.board-grid{grid-template-columns:repeat(2,1fr)}.radar{grid-column:1/-1;height:180px}.two{grid-template-columns:1fr}}
+  @media(prefers-reduced-motion:reduce){.radar .sweep{animation:none}.statuspill.busy .led{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav">
+    <div class="brand">M/S Liman · <span>Teknoloji</span></div>
+    <a class="back" href="index.html">← Ana güverteye dön</a>
+  </nav>
+</div>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Teknoloji Güvertesi</span>
+    <h1>Gemi Kartı & <span class="alt">Yüz Tanıma</span> Kapısı</h1>
+    <p class="lede">Kendi gemi kartını üret, kameranı aç, yüzünü kaydet ve kapıyı yüzünle geç. Bu bir canlı demodur — deneyip görebilirsin.</p>
+    <span class="privacy"><span class="lock">●</span> Tüm işlem tarayıcında çalışır · yüz verisi sunucuya gönderilmez</span>
+  </div>
+</header>
+
+<!-- DASHBOARD -->
+<section class="board">
+  <div class="wrap board-grid">
+    <div class="stat"><div class="k">Gemideki Yolcu</div><div class="v" id="s-yolcu">0</div></div>
+    <div class="stat"><div class="k">Güverte Doluluğu</div><div class="v" id="s-doluluk">0<small>%</small></div></div>
+    <div class="stat"><div class="k">İkram Edilen Çay</div><div class="v" id="s-cay">0</div></div>
+    <div class="stat"><div class="k">Konum · <span id="s-saat" class="mono">--:--</span></div><div class="v" id="s-konum" style="font-size:1.05rem;font-family:'IBM Plex Mono'">41.008° K<br>28.978° D</div></div>
+    <div class="radar">
+      <div class="ring r1"></div><div class="ring r2"></div>
+      <div class="sweep"></div><div class="cx"></div>
+      <div class="blip" style="top:32%;left:60%"></div>
+      <div class="blip" style="top:64%;left:40%"></div>
+    </div>
+  </div>
+</section>
+
+<!-- CARD GENERATOR -->
+<section class="pane" id="kart">
+  <div class="wrap">
+    <span class="eyebrow">01 · Gemi Kartı</span>
+    <h2>Biniş kartını üret</h2>
+    <p class="sub">Adını yaz, hangi güvertelere erişebileceğini seç. Kartın QR koduyla birlikte anında oluşur; PNG olarak indirebilirsin.</p>
+    <div class="two">
+      <div>
+        <div class="field">
+          <label for="pname">Yolcu adı</label>
+          <input type="text" id="pname" placeholder="Örn. Deniz Yılmaz" maxlength="28" />
+        </div>
+        <div class="field">
+          <label>Güverte erişimi</label>
+          <div class="checks" id="deckChecks">
+            <label class="chk"><input type="checkbox" value="Kütüphane" checked><span>Kütüphane</span></label>
+            <label class="chk"><input type="checkbox" value="Oyun Salonu" checked><span>Oyun Salonu</span></label>
+            <label class="chk"><input type="checkbox" value="Çay Bahçesi" checked><span>Çay Bahçesi</span></label>
+            <label class="chk"><input type="checkbox" value="Etkinlik"><span>Etkinlik</span></label>
+            <label class="chk"><input type="checkbox" value="Derslikler"><span>Derslikler</span></label>
+          </div>
+        </div>
+        <div class="btnrow">
+          <button class="btn" id="genCard">Kartı oluştur</button>
+          <button class="btn ghost" id="dlCard">PNG indir</button>
+          <button class="btn ghost" id="addPhoto" title="Önce kamerayı başlatın">Kameradan fotoğraf ekle</button>
+        </div>
+      </div>
+      <div class="card-stage">
+        <canvas id="cardCanvas" width="680" height="428" aria-label="Gemi kartı önizlemesi"></canvas>
+      </div>
+    </div>
+  </div>
+  <div id="qrHidden"></div>
+</section>
+
+<!-- FACE GATE -->
+<section class="pane" id="kapi">
+  <div class="wrap">
+    <span class="eyebrow">02 · Yüz Tanıma Kapısı</span>
+    <h2>Yüzünle geç</h2>
+    <p class="sub">Kamerayı başlat, yüzünü çerçeveye al. Önce “Yolcuyu kaydet” ile kendini tanıt, sonra “Tanı ve geç” ile kapıyı yüzünle aç.</p>
+
+    <div class="statuspill" id="statusPill"><span class="led"></span><span id="statusText">Beklemede — kamerayı başlatın</span></div>
+
+    <div class="two">
+      <div>
+        <div class="video-shell">
+          <video id="video" playsinline muted></video>
+          <canvas id="overlay"></canvas>
+          <div class="cam-empty" id="camEmpty"><div><div class="ico">📷</div>Kamera kapalı<br><span style="opacity:.7">“Kamerayı başlat”a dokunun</span></div></div>
+        </div>
+        <div class="btnrow">
+          <button class="btn" id="startCam">Kamerayı başlat</button>
+          <button class="btn ghost" id="stopCam" disabled>Durdur</button>
+        </div>
+      </div>
+      <div>
+        <div class="field">
+          <label for="ename">Kaydedilecek isim</label>
+          <input type="text" id="ename" placeholder="Kart adı buraya gelir" maxlength="28" />
+        </div>
+        <div class="btnrow">
+          <button class="btn" id="enroll" disabled>Yolcuyu kaydet</button>
+          <button class="btn ghost" id="recognize" disabled>Tanı ve geç</button>
+        </div>
+
+        <div class="gate" id="gate">
+          <div class="lamp"></div>
+          <div class="door l"></div><div class="door r"></div>
+          <div class="msg"><div class="big" id="gateBig">KAPI KAPALI</div><div class="small" id="gateSmall">Tanınan yolcu bekleniyor</div></div>
+        </div>
+
+        <div class="enrolled" id="enrolledList"></div>
+        <div class="log" id="gateLog"></div>
+      </div>
+    </div>
+
+    <p class="note" style="margin-top:2rem">Nasıl çalışıyor? Kameradan gelen görüntü <span class="mono">face-api.js</span> ile tarayıcıda işlenir; her yüzden 128 sayılık bir “imza” çıkarılır. Kaydettiğinde bu imza hafızada tutulur, tanıdığında yeni imzayla karşılaştırılır. Görüntü hiçbir yere yüklenmez. Kamera yalnızca güvenli (https) adreste — yani yayınlanmış GitHub Pages sürümünde — açılır.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">M/S Liman — Yüzen Eğitim Gemisi · Teknoloji Güvertesi · Demo amaçlıdır.</div>
+</footer>
+
+<script>
+/* ============================================================
+   YÜZEN EĞİTİM GEMİSİ — TEKNOLOJİ GÜVERTESİ
+   Gemi kartı + yüz tanıma kapısı + canlı pano
+   Her şey istemci tarafında çalışır.
+============================================================ */
+
+/* ---------- 0) Yardımcılar ---------- */
+const $ = s => document.querySelector(s);
+function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function initials(name){const p=(name||'').trim().split(/\s+/).filter(Boolean);if(!p.length)return'?';return (p[0][0]+(p[1]?p[1][0]:'')).toUpperCase();}
+function nowStamp(){const d=new Date();return d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});}
+
+/* ---------- 1) Canlı pano ---------- */
+(function board(){
+  const easeTo=(el,target,suffix='')=>{let v=0;const step=()=>{v+=(target-v)*0.08;if(Math.abs(target-v)<0.6){v=target;el.innerHTML=Math.round(v)+suffix;return;}el.innerHTML=Math.round(v)+suffix;requestAnimationFrame(step);};step();};
+  easeTo($('#s-yolcu'),128);
+  easeTo($('#s-doluluk'),63,'<small>%</small>');
+  easeTo($('#s-cay'),412);
+  const clock=()=>{$('#s-saat').textContent=new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});};
+  clock(); setInterval(clock,10000);
+  // küçük canlı dalgalanmalar
+  setInterval(()=>{const c=$('#s-cay');c.textContent=parseInt(c.textContent)+ (Math.random()<0.5?1:0);},4000);
+  setInterval(()=>{const d=$('#s-doluluk');let n=63+Math.round((Math.random()-0.5)*6);d.innerHTML=n+'<small>%</small>';},5000);
+})();
+
+/* ---------- 2) Gemi kartı ---------- */
+const cardCanvas=$('#cardCanvas'), cctx=cardCanvas.getContext('2d');
+let cardPhoto=null; // opsiyonel webcam karesi
+
+function selectedDecks(){return [...document.querySelectorAll('#deckChecks input:checked')].map(i=>i.value);}
+function genCardId(){return 'YEG-2026-'+Math.floor(1000+Math.random()*9000);}
+let lastCardId=genCardId();
+
+function makeQR(text){
+  const box=$('#qrHidden'); box.innerHTML='';
+  try{
+    new QRCode(box,{text,width:200,height:200,colorDark:'#07242B',colorLight:'#F4ECD8',correctLevel:QRCode.CorrectLevel.M});
+    return box.querySelector('canvas');
+  }catch(e){return null;}
+}
+
+function drawCard(){
+  const name=$('#pname').value.trim()||'Ziyaretçi Yolcu';
+  const decks=selectedDecks();
+  const W=cardCanvas.width,H=cardCanvas.height,ctx=cctx;
+  ctx.clearRect(0,0,W,H);
+  // arka plan
+  roundRect(ctx,0,0,W,H,26);const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0E3B44');g.addColorStop(1,'#07242B');ctx.fillStyle=g;ctx.fill();
+  // üst pirinç şerit
+  ctx.fillStyle='#D19A4C';roundRect(ctx,0,0,W,10,0);ctx.fillRect(0,0,W,8);
+  // başlık
+  ctx.fillStyle='#7C9698';ctx.font='500 15px "IBM Plex Mono", monospace';ctx.fillText('M/S LİMAN — YÜZEN EĞİTİM GEMİSİ',34,52);
+  ctx.fillStyle='#D19A4C';ctx.font='500 12px "IBM Plex Mono", monospace';ctx.fillText('BİNİŞ KARTI · BOARDING PASS',34,74);
+  // foto/inisyal dairesi
+  const cxp=90,cyp=150,rp=52;
+  ctx.save();ctx.beginPath();ctx.arc(cxp,cyp,rp,0,Math.PI*2);ctx.closePath();ctx.clip();
+  if(cardPhoto){ctx.save();ctx.translate(cxp+rp,cyp-rp);ctx.scale(-1,1);ctx.drawImage(cardPhoto,0,0,rp*2,rp*2);ctx.restore();}
+  else{ctx.fillStyle='#14545E';ctx.fillRect(cxp-rp,cyp-rp,rp*2,rp*2);ctx.fillStyle='#F4ECD8';ctx.font='800 40px "Bricolage Grotesque", sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(initials(name),cxp,cyp+2);ctx.textAlign='left';ctx.textBaseline='alphabetic';}
+  ctx.restore();
+  ctx.strokeStyle='#D19A4C';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cxp,cyp,rp,0,Math.PI*2);ctx.stroke();
+  // isim + bilgiler
+  ctx.fillStyle='#F4ECD8';ctx.font='800 30px "Bricolage Grotesque", sans-serif';ctx.fillText(name,180,140);
+  ctx.fillStyle='#7C9698';ctx.font='400 13px "IBM Plex Mono", monospace';ctx.fillText('YOLCU NO',180,170);ctx.fillText('VERİLİŞ',330,170);
+  ctx.fillStyle='#F4ECD8';ctx.font='500 15px "IBM Plex Mono", monospace';ctx.fillText(lastCardId,180,190);ctx.fillText(new Date().toLocaleDateString('tr-TR'),330,190);
+  // güverte erişim etiketleri
+  ctx.fillStyle='#7C9698';ctx.font='400 13px "IBM Plex Mono", monospace';ctx.fillText('GÜVERTE ERİŞİMİ',180,222);
+  let x=180,y=238;ctx.font='500 12px "IBM Plex Mono", monospace';
+  (decks.length?decks:['—']).forEach(d=>{const w=ctx.measureText(d).width+22;if(x+w>430){x=180;y+=30;}ctx.strokeStyle='#D19A4C';ctx.fillStyle='rgba(209,154,76,.15)';roundRect(ctx,x,y-15,w,22,11);ctx.fill();ctx.stroke();ctx.fillStyle='#F4ECD8';ctx.fillText(d,x+11,y);x+=w+8;});
+  // QR
+  const qr=makeQR(JSON.stringify({id:lastCardId,ad:name,g:decks}));
+  const qs=150,qx=W-qs-40,qy=H-qs-40;
+  ctx.fillStyle='#F4ECD8';roundRect(ctx,qx-12,qy-12,qs+24,qs+24,12);ctx.fill();
+  if(qr)ctx.drawImage(qr,qx,qy,qs,qs);
+  ctx.fillStyle='#7C9698';ctx.font='400 11px "IBM Plex Mono", monospace';ctx.fillText('İskelede okutunuz',qx-4,qy+qs+26);
+  // akıllı kart çipi
+  ctx.fillStyle='#D19A4C';roundRect(ctx,40,H-70,46,34,6);ctx.fill();ctx.strokeStyle='#07242B';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(63,H-70);ctx.lineTo(63,H-36);ctx.moveTo(40,H-53);ctx.lineTo(86,H-53);ctx.stroke();
+  ctx.fillStyle='#7C9698';ctx.font='400 11px "IBM Plex Mono", monospace';ctx.fillText('Bu kart bir konsept demosudur · yuzen-egitim-gemisi',100,H-46);
+}
+
+$('#genCard').addEventListener('click',()=>{lastCardId=genCardId();drawCard();$('#ename').value=$('#pname').value.trim();});
+$('#pname').addEventListener('input',()=>{drawCard();});
+document.querySelectorAll('#deckChecks input').forEach(i=>i.addEventListener('change',drawCard));
+$('#dlCard').addEventListener('click',()=>{const a=document.createElement('a');a.download=(($('#pname').value.trim()||'yolcu').replace(/\s+/g,'-'))+'-gemi-karti.png';a.href=cardCanvas.toDataURL('image/png');a.click();});
+$('#addPhoto').addEventListener('click',()=>{
+  if(video.srcObject && video.videoWidth){const off=document.createElement('canvas');off.width=off.height=140;const o=off.getContext('2d');const s=Math.min(video.videoWidth,video.videoHeight);o.drawImage(video,(video.videoWidth-s)/2,(video.videoHeight-s)/2,s,s,0,0,140,140);cardPhoto=off;drawCard();}
+  else{alert('Önce “Yüz Tanıma Kapısı” bölümünden kamerayı başlatın.');}
+});
+// ilk örnek kart
+$('#pname').value='Deniz Yılmaz'; drawCard();
+
+/* ---------- 3) Yüz tanıma kapısı ---------- */
+const video=$('#video'), overlay=$('#overlay'), octx=overlay.getContext('2d');
+const pill=$('#statusPill'), pillText=$('#statusText');
+let stream=null, running=false, modelsReady=false, demoMode=false, lastDescriptor=null, lastBox=null;
+const enrolled=[]; // {name, descriptor}
+
+function status(text,cls){pillText.textContent=text;pill.className='statuspill'+(cls?' '+cls:'');}
+function logLine(t){const l=$('#gateLog');const d=document.createElement('div');d.textContent='['+nowStamp()+'] '+t;l.prepend(d);}
+
+async function loadModels(){
+  if(typeof faceapi==='undefined'){demoMode=true;status('Model kütüphanesi yüklenemedi — Demo modu','err');return;}
+  try{
+    status('Modeller yükleniyor…','busy');
+    const M='https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model';
+    await faceapi.nets.tinyFaceDetector.loadFromUri(M);
+    await faceapi.nets.faceLandmark68Net.loadFromUri(M);
+    await faceapi.nets.faceRecognitionNet.loadFromUri(M);
+    modelsReady=true; status('Hazır — yüzünüzü çerçeveye alın','ok');
+  }catch(e){demoMode=true;status('Modeller yüklenemedi — Demo modu','err');}
+}
+
+async function startCam(){
+  $('#startCam').disabled=true;
+  status('Kamera açılıyor…','busy');
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:640,height:480},audio:false});
+    video.srcObject=stream; await video.play();
+    $('#camEmpty').style.display='none';
+    $('#stopCam').disabled=false; $('#enroll').disabled=false; $('#recognize').disabled=false;
+  }catch(e){
+    status('Kamera açılamadı — Demo moduna geçiliyor','err');
+    demoMode=true; running=true; $('#stopCam').disabled=false; $('#enroll').disabled=false; $('#recognize').disabled=false;
+    $('#camEmpty').innerHTML='<div><div class="ico">🎭</div>Demo modu<br><span style="opacity:.7">Kamera yok — akış simüle ediliyor</span></div>';
+    demoLoop(); return;
+  }
+  await loadModels();
+  running=true;
+  if(modelsReady) detectLoop(); else demoLoop();
+}
+
+function stopCam(){
+  running=false;
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+  octx.clearRect(0,0,overlay.width,overlay.height);
+  $('#camEmpty').style.display='grid';$('#camEmpty').innerHTML='<div><div class="ico">📷</div>Kamera kapalı<br><span style="opacity:.7">“Kamerayı başlat”a dokunun</span></div>';
+  $('#startCam').disabled=false;$('#stopCam').disabled=true;$('#enroll').disabled=true;$('#recognize').disabled=true;
+  status('Beklemede — kamerayı başlatın');
+  lastDescriptor=null;lastBox=null;
+}
+
+function sizeOverlay(){overlay.width=video.clientWidth;overlay.height=video.clientHeight;}
+
+async function detectLoop(){
+  if(!running||!modelsReady)return;
+  sizeOverlay();
+  try{
+    const opts=new faceapi.TinyFaceDetectorOptions({inputSize:224,scoreThreshold:0.45});
+    const res=await faceapi.detectSingleFace(video,opts).withFaceLandmarks().withFaceDescriptor();
+    octx.clearRect(0,0,overlay.width,overlay.height);
+    if(res){
+      const dims={width:overlay.width,height:overlay.height};
+      const r=faceapi.resizeResults(res,dims);
+      lastDescriptor=res.descriptor; lastBox=r.detection.box;
+      drawBox(r.detection.box,'Yüz algılandı');
+    }else{lastDescriptor=null;lastBox=null;}
+  }catch(e){/* sessiz geç */}
+  requestAnimationFrame(detectLoop);
+}
+
+// Demo modu: hareketli sahte çerçeve
+let demoT=0;
+function demoLoop(){
+  if(!running)return;
+  sizeOverlay();demoT+=0.04;
+  const w=overlay.width,h=overlay.height;
+  const bw=w*0.34,bh=h*0.46;
+  const bx=w/2-bw/2+Math.sin(demoT)*w*0.05;
+  const by=h/2-bh/2+Math.cos(demoT*0.8)*h*0.04;
+  octx.clearRect(0,0,w,h);
+  lastBox={x:bx,y:by,width:bw,height:bh};lastDescriptor='DEMO';
+  drawBox(lastBox,'Yüz algılandı (demo)');
+  requestAnimationFrame(demoLoop);
+}
+
+function drawBox(b,label){
+  const x=b.x,y=b.y,w=b.width,h=b.height,c='#4FB477',len=Math.min(w,h)*0.22;
+  octx.strokeStyle=c;octx.lineWidth=3;octx.lineCap='round';
+  // köşe çentikleri
+  const corners=[[x,y,1,1],[x+w,y,-1,1],[x,y+h,1,-1],[x+w,y+h,-1,-1]];
+  corners.forEach(([cx,cy,sx,sy])=>{octx.beginPath();octx.moveTo(cx,cy+sy*len);octx.lineTo(cx,cy);octx.lineTo(cx+sx*len,cy);octx.stroke();});
+  // etiket (aynalamayı düzelt)
+  octx.save();octx.scale(-1,1);
+  const lx=-(x+w), ly=y-10;
+  octx.fillStyle=c;octx.font='500 14px "IBM Plex Mono", monospace';
+  octx.fillText(label,lx,ly<14?y+18:ly);
+  octx.restore();
+}
+
+function enroll(){
+  const name=($('#ename').value.trim()||$('#pname').value.trim()||'Yolcu');
+  if(!lastDescriptor){status('Yüz bulunamadı — çerçeveye bakın','err');return;}
+  const desc = demoMode ? ('DEMO:'+name) : lastDescriptor;
+  enrolled.push({name,descriptor:desc});
+  renderEnrolled();
+  status(name+' kaydedildi ✓','ok');
+  logLine('Kayıt: '+name);
+}
+
+function recognize(){
+  if(!enrolled.length){status('Önce bir yolcu kaydedin','err');return;}
+  if(!lastDescriptor){status('Yüz bulunamadı','err');return;}
+  let match=null;
+  if(demoMode){ match=enrolled[Math.floor(Math.random()*enrolled.length)].name; }
+  else{
+    let best={d:1,name:null};
+    for(const e of enrolled){ if(typeof e.descriptor==='string')continue; const d=faceapi.euclideanDistance(e.descriptor,lastDescriptor); if(d<best.d)best={d,name:e.name}; }
+    if(best.name && best.d<0.52) match=best.name;
+  }
+  if(match) openGate(match); else denyGate();
+}
+
+function openGate(name){
+  const gate=$('#gate');gate.classList.remove('denied');gate.classList.add('open');
+  const decks=selectedDecks(); 
+  $('#gateBig').textContent='HOŞ GELDİN, '+name.split(' ')[0].toUpperCase();
+  $('#gateSmall').textContent='Erişim: '+(decks.length?decks.join(' · '):'—');
+  status('Kapı açıldı — '+name,'ok');
+  logLine('GEÇİŞ ✓ '+name+' — güverteler açıldı');
+  clearTimeout(openGate._t);openGate._t=setTimeout(()=>{gate.classList.remove('open');$('#gateBig').textContent='KAPI KAPALI';$('#gateSmall').textContent='Tanınan yolcu bekleniyor';},4200);
+}
+function denyGate(){
+  const gate=$('#gate');gate.classList.add('denied');
+  $('#gateBig').textContent='TANINMADI';$('#gateSmall').textContent='Lütfen önce kaydolun';
+  status('Yolcu tanınmadı','err');logLine('RED ✕ eşleşme yok');
+  clearTimeout(denyGate._t);denyGate._t=setTimeout(()=>{gate.classList.remove('denied');$('#gateBig').textContent='KAPI KAPALI';$('#gateSmall').textContent='Tanınan yolcu bekleniyor';},2600);
+}
+
+function renderEnrolled(){
+  const el=$('#enrolledList');el.innerHTML='';
+  enrolled.forEach(e=>{const s=document.createElement('span');s.className='who';s.innerHTML='<span class="av">'+initials(e.name)+'</span>'+e.name;el.appendChild(s);});
+}
+
+$('#startCam').addEventListener('click',startCam);
+$('#stopCam').addEventListener('click',stopCam);
+$('#enroll').addEventListener('click',enroll);
+$('#recognize').addEventListener('click',recognize);
+window.addEventListener('resize',()=>{if(running)sizeOverlay();});
+</script>
+</body>
+</html>
