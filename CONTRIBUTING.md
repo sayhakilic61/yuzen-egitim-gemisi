@@ -25,6 +25,6 @@ Yüzen Eğitim Gemisi'ne katkıda bulunmak istediğin için teşekkürler. Bu bi
 
 ## Lisans
 
-Katkın; kod için MIT, eğitim içeriği için CC BY-SA 4.0 lisansı altında paylaşılmayı kabul ettiğin anlamına gelir.
+Katkı göndererek, katkının bu projede ve projenin [LICENSE](LICENSE) koşullarıyla yayımlanmasına izin vermiş olursun.
 
 İyi seyirler. 🌊

@@ -4,8 +4,7 @@
 
 **Hurdaya çıkmış İstanbul simit gemilerinden uyarlanan; kütüphaneleri, oyun salonları ve ücretsiz çay bahçesi olan gezici bir okul ve etkinlik gemisi.**
 
-[![Lisans: MIT](https://img.shields.io/badge/Kod-MIT-D19A4C.svg)](LICENSE)
-[![İçerik: CC BY-SA 4.0](https://img.shields.io/badge/İçerik-CC%20BY--SA%204.0-0C3A44.svg)](#-lisans)
+[![Lisans](https://img.shields.io/badge/Lisans-T%C3%BCm%20Haklar%C4%B1%20Sakl%C4%B1-8A2BE2)](LICENSE)
 [![Katkıya Açık](https://img.shields.io/badge/Katkı-Açık-14545E.svg)](CONTRIBUTING.md)
 [![Durum: Konsept](https://img.shields.io/badge/Durum-Konsept-A8402A.svg)](#)
 
@@ -18,7 +17,7 @@
 ## 📖 İçindekiler
 
 - [Proje Hakkında](#-proje-hakkında)
-- [İthaf](#-ithaf)
+- [İthaf](#ithaf)
 - [Vizyon](#-vizyon)
 - [Güverteler](#-güverteler)
 - [Derslikler](#-derslikler)
@@ -41,13 +40,11 @@ Bu depo; projenin vizyonunu, gemi mimarisini, tarihçesini ve **ortaokul, lise v
 
 ---
 
-## 💛 İthaf
+## İthaf
 
-> Bu proje; maneviyatıyla yolumu aydınlatan, hayatıma dokunup geçen ve bir daha dönmeyecek bir dosta ithaf edilmiştir.
+> Bu proje, artık aramızda olmayan arkadaşıma ithafen hazırlanmıştır.
 >
 > Kaldığın kadar değil, yön verdiğin kadar kıymetlisin. Bu gemi senin adına yüzüyor. **İyi ki vardın.**
-
-> 📝 *Dostunun adını burada anmak istersen bu satırı dilediğin gibi düzenleyebilirsin.*
 
 ---
 
@@ -120,7 +117,7 @@ yuzen-egitim-gemisi/
 ├── index.html                 # Görsel tanıtım sayfası (gemi illüstrasyonu)
 ├── demo.html                  # Teknoloji demosu (gemi kartı + yüz tanıma + pano)
 ├── README.md                  # Bu dosya
-├── LICENSE                    # MIT lisansı
+├── LICENSE                    # Lisans ve hukuki uyarı
 ├── CONTRIBUTING.md            # Katkı rehberi
 ├── CODE_OF_CONDUCT.md         # Topluluk kuralları
 ├── docs/
@@ -167,10 +164,7 @@ Bu bir konsept projesidir ve büyümesine katkılar memnuniyetle karşılanır: 
 
 ## 📜 Lisans
 
-- **Kod ve site** (`index.html`, yapı): [MIT Lisansı](LICENSE) — özgürce kullan, değiştir, dağıt.
-- **Eğitim içerikleri** (`docs/`, `derslikler/`): [Creative Commons BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.tr) — kaynak göstererek ve aynı lisansla paylaşmak koşuluyla serbestçe uyarla.
-
-Bu ikili yaklaşım, hem yazılımın hem de eğitim malzemesinin ruhuna en uygun olanıdır. Tamamını tek bir lisansta toplamak istersen `LICENSE` dosyasını sadeleştirebilirsin.
+**Tüm Hakları Saklıdır.** Kod yalnızca görüntüleme ve inceleme içindir; yazılı izin olmadan kopyalanamaz, değiştirilemez, dağıtılamaz veya başka projelerde kullanılamaz. Ayrıntılar ve FSEK uyarısı: [LICENSE](LICENSE). Bu kapsam `docs/` ve `derslikler/` içeriklerini de içerir.
 
 <div align="center">
 
